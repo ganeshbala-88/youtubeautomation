@@ -91,6 +91,31 @@ def notify_error(message: str) -> None:
         pass
 
 
+def notify_success(video_id: str, title: str, privacy: str) -> None:
+    """Email alert when a video uploads successfully."""
+    try:
+        user = os.environ.get("ALERT_EMAIL_USER")
+        pw = os.environ.get("ALERT_EMAIL_PASS")
+        if not user or not pw:
+            return
+        msg = EmailMessage()
+        msg["Subject"] = f"YouTube Video Uploaded: {title[:50]}"
+        msg["From"] = user
+        msg["To"] = "ganipinjala@gmail.com"
+        msg.set_content(
+            f"Uploaded successfully.\n"
+            f"Title: {title}\n"
+            f"Video ID: {video_id}\n"
+            f"Privacy: {privacy}\n"
+            f"URL: https://youtu.be/{video_id}"
+        )
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login(user, pw)
+            server.send_message(msg)
+    except Exception:
+        pass
+
+
 def main() -> int:
     args = parse_args()
     cfg = load_config(args.config)
@@ -138,6 +163,7 @@ def main() -> int:
             artifact=str(video.relative_to(ROOT)),
         )
         current.save()
+        notify_success(video_id, plan.title, args.privacy or cfg["upload"]["privacy"])
 
     if not args.keep_temp:
         # Scene images/audio are kept so a bad render can be diagnosed afterwards.

@@ -48,6 +48,31 @@ def notify_error(message: str) -> None:
     except Exception:
         pass
 
+
+def notify_success(video_id: str, title: str, privacy: str) -> None:
+    """Email alert when a Short uploads successfully."""
+    try:
+        user = os.environ.get("ALERT_EMAIL_USER")
+        pw = os.environ.get("ALERT_EMAIL_PASS")
+        if not user or not pw:
+            return
+        msg = EmailMessage()
+        msg["Subject"] = f"YouTube Short Uploaded: {title[:50]}"
+        msg["From"] = user
+        msg["To"] = "ganipinjala@gmail.com"
+        msg.set_content(
+            f"Uploaded successfully.\n"
+            f"Title: {title}\n"
+            f"Video ID: {video_id}\n"
+            f"Privacy: {privacy}\n"
+            f"URL: https://youtube.com/shorts/{video_id}"
+        )
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+            server.login(user, pw)
+            server.send_message(msg)
+    except Exception:
+        pass
+
 OUTPUT_DIR = ROOT / "output"
 SHORTS_DIR = ROOT / "data" / "shorts"
 HISTORY_FILE = ROOT / "data" / "shorts_history.json"
@@ -338,9 +363,10 @@ def main() -> int:
             scenes=[],
         )
         privacy = args.privacy or cfg["upload"]["privacy"]
-        video_id = upload.upload(video, plan, cfg, privacy=args.privacy)
+        video_id = upload.upload(video, plan, cfg, privacy=privacy)
         print(f"[upload] https://youtube.com/shorts/{video_id}")
         record_upload(script_path, title, video_id, privacy, source=script.get("source"))
+        notify_success(video_id, title, privacy)
 
     if not args.keep_temp:
         for pattern in ("segment_*.mp4", "silent.mp4", "vision.mp4", "voice_*.mp3",

@@ -363,7 +363,7 @@ def main() -> int:
             scenes=[],
         )
         privacy = args.privacy or cfg["upload"]["privacy"]
-        video_id = upload.upload(video, plan, cfg, privacy=args.privacy)
+        video_id = upload.upload(video, plan, cfg, privacy=privacy)
         print(f"[upload] https://youtube.com/shorts/{video_id}")
         record_upload(script_path, title, video_id, privacy, source=script.get("source"))
         notify_success(video_id, title, privacy)

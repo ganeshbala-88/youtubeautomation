@@ -151,14 +151,15 @@ def main() -> int:
         # A dry run publishes nothing, so it must not consume the topic queue.
         print("[upload] skipped (--dry-run)")
     else:
-        video_id = upload.upload(video, plan, cfg, privacy=args.privacy)
+        privacy = args.privacy or cfg["upload"]["privacy"]
+        video_id = upload.upload(video, plan, cfg, privacy=privacy)
         if cfg["thumbnail"]["enabled"] and thumbnail.exists():
             upload.set_thumbnail(video_id, thumbnail)
         current.record(
             topic,
             title=plan.title,
             video_id=video_id,
-            privacy=args.privacy or cfg["upload"]["privacy"],
+            privacy=privacy,
             duration_seconds=round(total, 1),
             artifact=str(video.relative_to(ROOT)),
         )

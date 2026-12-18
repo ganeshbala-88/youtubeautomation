@@ -79,10 +79,13 @@ jobs:
             echo "history unchanged"
             exit 0
           fi
-          if [ -z "$(git status --porcelain -- data/history.json)" ]; then
+          if [ -z "$(git status --porcelain -- data/history.json 2>/dev/null)" ]; then
             echo "history unchanged"
             exit 0
           fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              add data/history.json
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -m "chore: record pipeline run [skip ci]" -- data/history.json
